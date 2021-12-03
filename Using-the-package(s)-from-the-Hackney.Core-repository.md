@@ -42,9 +42,31 @@ You can use the system UI or the the following PowerShell command will also do i
 [System.Environment]::SetEnvironmentVariable('LBHPACKAGESTOKEN','<TOKEN VALUE GOES HERE>',[System.EnvironmentVariableTarget]::User)
 ```
 ## CircleCi Pipeline
-Within the CircleCi Pipeline for your application, create a new environment variable:
-* Go to Project Settings | Environment Variables.
-* Add a new variable with the key `LBHPACKAGESTOKEN`.
+If the project was created using either the lbh-base-api or lbh-base-listener templates then this may already be done for you, but in case it is not the CircleCi config.yml file should be updated as below.
+
+The following `workflow` jobs must have the `api-nuget-token-context` context applied to them:
+* check-and-deploy-development
+  * check-code-formatting
+  * build-and-test
+  * deploy-to-development
+* check-and-deploy-staging-and-production
+  * check-code-formatting
+  * build-and-test
+  * deploy-to-staging
+  * deploy-to-production
+
+For example:
+```yml
+workflows:
+  check-and-deploy-development:
+    jobs:
+      - check-code-formatting:
+          context: api-nuget-token-context
+      - build-and-test:
+          context: api-nuget-token-context
+```
+
+Also, if there is an environment variable configured within the CircleCi project settings called `LBHPACKAGESTOKEN`, then this should be deleted as it will conflict with the value set by the context.
 
 # Docker changes
 For services created using the [lbh-base-api](https://github.com/LBHackney-IT/lbh-base-api) project template there are a number of changes required to the dockerfiles used during the CircleCi pipelines
