@@ -2,9 +2,16 @@ The GitHub Nuget Package Repository cannot be accessed anonymously, meaning that
 NuGet.Config file to include an authorisation token.
 
 # The Token Value
-The token used to access the package feed is a GitHub PAT created by a machine user account, and then encoded to make it usable independent of the user that created it. (See [here](https://github.community/t/download-from-github-package-registry-without-authentication/14407/111) for an explanation of how this is done.)
+The token used to access the package feed is a GitHub Personal Accesss Token, with _'read:packages'_ permissions scope. 
 
-**The value of the token can be found in the AWS parameter store for the MTFH Dev environment under the key: [/nuget/PUBLIC_TOKEN](https://eu-west-2.console.aws.amazon.com/systems-manager/parameters/nuget/PUBLIC_TOKEN/description?region=eu-west-2&tab=Table)**
+For local testing, please generate a personal GitHub PAT token. 
+> Never use a personal token as part of pipeline configurations or other means for deployment.
+
+**For automation purposes**, a GitHub PAT token has been generated for Hackney's GitHub machine user. The token is stored in 
+1. **Hackney's 1Password Development team vault** for a centralised reference point to the tokens' value stored under the names `lbhautomation NuGet WRITE GitHub PAT ` and `lbhautomation NuGet READ-ONLY GitHub PAT`
+2. **CircleCI's _api-nuget-token-context_ Context** - use this in your pipeline configuration for building the project.
+3. As a **global GitHub actions secret** so any NuGet package can be successfully built and deployed. 
+> The Github Actions organisation-level secret can only be used across current repositories used to manage packages. If a new package repository is introduced, please post a message in the **#hackit-dev-team** slack channel so the secret's scope can be expanded to the new repository.
 
 # NuGet.Config
 If there isn't one there already, create a file in the root of the repository called NuGet.Config (this filename is case-sensitive, see [below](#Docker-changes)). Its contents should look similar to the example below:
